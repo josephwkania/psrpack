@@ -7,7 +7,7 @@ time includes unpacking everything again to compare. The files are credited in t
 
 **cut_lots_zerodm.fil** (SIGPROC, 4096 channels, 1 pol, 8 bits; 2147 MB)
 
-Whole file with psrpack: 2147484045 to 760689957 bytes, **64.6% saved** (627 MB/s with 16 threads). Entropy of a byte: 5.73 bits with one table for all, 2.82 with one a channel (64.7% to save).
+Whole file with psrpack: 2147484045 to 759387561 bytes, **64.6% saved** (864 MB/s with 16 threads). Entropy of a byte: 5.73 bits with one table for all, 2.82 with one a channel (64.7% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -28,13 +28,13 @@ Whole file with psrpack: 2147484045 to 760689957 bytes, **64.6% saved** (627 MB/
 | bitshuffle + zstd -5 | 47.9% | 554 | 9725 | 16 |
 | bitshuffle + zstd -5, by channel | 52.5% | 102 | 8572 | 16 |
 | FLAC (flacarray), by channel * | 58.2% | 50 | 131 | 1 |
-| **psrpack** * | 64.2% | not timed | not timed | 16 |
-| **psrpack** | 64.6% | 168 | 346 | 1 |
-| **psrpack** | 64.6% | 571 | 925 | 16 |
+| **psrpack** * | 64.3% | 442 | 732 | 16 |
+| **psrpack** | 64.6% | 154 | 281 | 1 |
+| **psrpack** | 64.6% | 517 | 839 | 16 |
 
 **data_2021-02-09_11-19-11.fil** (SIGPROC, 4096 channels, 1 pol, 8 bits; 8590 MB)
 
-Whole file with psrpack: 8589934848 to 3198033879 bytes, **62.8% saved** (954 MB/s with 16 threads). Entropy of a byte: 6.03 bits with one table for all, 3.07 with one a channel (61.7% to save).
+Whole file with psrpack: 8589934848 to 3194338179 bytes, **62.8% saved** (1048 MB/s with 16 threads). Entropy of a byte: 6.03 bits with one table for all, 3.07 with one a channel (61.7% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -55,13 +55,13 @@ Whole file with psrpack: 8589934848 to 3198033879 bytes, **62.8% saved** (954 MB
 | bitshuffle + zstd -5 | 43.9% | 538 | 10005 | 16 |
 | bitshuffle + zstd -5, by channel | 47.1% | 80 | 8879 | 16 |
 | FLAC (flacarray), by channel * | 56.5% | 50 | 127 | 1 |
-| **psrpack** * | 61.2% | 447 | 817 | 16 |
-| **psrpack** | 61.6% | 172 | 312 | 1 |
-| **psrpack** | 61.6% | 538 | 854 | 16 |
+| **psrpack** * | 61.3% | 432 | 782 | 16 |
+| **psrpack** | 61.6% | 169 | 287 | 1 |
+| **psrpack** | 61.6% | 508 | 830 | 16 |
 
 **59299_68994_B0531+21_combined.fil** (SIGPROC, 672 channels, 1 pol, 8 bits; 4804 MB)
 
-Whole file with psrpack: 4804122920 to 3264139461 bytes, **32.1% saved** (715 MB/s with 16 threads). Entropy of a byte: 5.49 bits with one table for all, 5.42 with one a channel (32.2% to save).
+Whole file with psrpack: 4804122920 to 3254273257 bytes, **32.3% saved** (692 MB/s with 16 threads). Entropy of a byte: 5.49 bits with one table for all, 5.42 with one a channel (32.2% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -82,13 +82,13 @@ Whole file with psrpack: 4804122920 to 3264139461 bytes, **32.1% saved** (715 MB
 | bitshuffle + zstd -5 | 5.3% | 875 | 13270 | 16 |
 | bitshuffle + zstd -5, by channel | 6.0% | 125 | 10791 | 16 |
 | FLAC (flacarray), by channel * | 28.6% | 53 | 118 | 1 |
-| **psrpack** * | 32.1% | not timed | not timed | 16 |
-| **psrpack** | 32.1% | 127 | 315 | 1 |
-| **psrpack** | 32.1% | 685 | 1501 | 16 |
+| **psrpack** * | 32.3% | 353 | 594 | 16 |
+| **psrpack** | 32.4% | 120 | 314 | 1 |
+| **psrpack** | 32.4% | 627 | 1444 | 16 |
 
 **58461_70220_B0611+22_combined.fil** (SIGPROC, 672 channels, 1 pol, 8 bits; 4887 MB)
 
-Whole file with psrpack: 4887279560 to 3924294688 bytes, **19.7% saved** (647 MB/s with 16 threads). Entropy of a byte: 6.60 bits with one table for all, 6.47 with one a channel (19.1% to save).
+Whole file with psrpack: 4887279560 to 3894125235 bytes, **20.3% saved** (628 MB/s with 16 threads). Entropy of a byte: 6.60 bits with one table for all, 6.47 with one a channel (19.1% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -109,13 +109,13 @@ Whole file with psrpack: 4887279560 to 3924294688 bytes, **19.7% saved** (647 MB
 | bitshuffle + zstd -5 | 0.0% | 987 | 13149 | 16 |
 | bitshuffle + zstd -5, by channel | 2.7% | 98 | 11276 | 16 |
 | FLAC (flacarray), by channel * | 16.8% | 52 | 120 | 1 |
-| **psrpack** * | 19.0% | not timed | not timed | 16 |
-| **psrpack** | 19.4% | 113 | 328 | 1 |
-| **psrpack** | 19.4% | 633 | 1485 | 16 |
+| **psrpack** * | 19.5% | 322 | 587 | 16 |
+| **psrpack** | 20.0% | 104 | 301 | 1 |
+| **psrpack** | 20.0% | 587 | 1409 | 16 |
 
 **58455_01327_B0919+06_combined.fil** (SIGPROC, 672 channels, 1 pol, 8 bits; 4740 MB)
 
-Whole file with psrpack: 4740408584 to 3606564933 bytes, **23.9% saved** (653 MB/s with 16 threads). Entropy of a byte: 6.53 bits with one table for all, 6.45 with one a channel (19.4% to save).
+Whole file with psrpack: 4740408584 to 3581904419 bytes, **24.4% saved** (689 MB/s with 16 threads). Entropy of a byte: 6.53 bits with one table for all, 6.45 with one a channel (19.4% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -136,13 +136,13 @@ Whole file with psrpack: 4740408584 to 3606564933 bytes, **23.9% saved** (653 MB
 | bitshuffle + zstd -5 | -0.0% | 1576 | 20642 | 16 |
 | bitshuffle + zstd -5, by channel | 2.5% | 120 | 10851 | 16 |
 | FLAC (flacarray), by channel * | 17.6% | 52 | 120 | 1 |
-| **psrpack** * | 19.8% | not timed | not timed | 16 |
-| **psrpack** | 19.6% | 114 | 317 | 1 |
-| **psrpack** | 19.6% | 626 | 1487 | 16 |
+| **psrpack** * | 20.3% | 325 | 603 | 16 |
+| **psrpack** | 20.0% | 114 | 320 | 1 |
+| **psrpack** | 20.0% | 575 | 1412 | 16 |
 
 **57959_05145_J1819-1458_combined.fil** (SIGPROC, 672 channels, 1 pol, 8 bits; 4651 MB)
 
-Whole file with psrpack: 4651402826 to 3751062075 bytes, **19.4% saved** (589 MB/s with 16 threads). Entropy of a byte: 6.50 bits with one table for all, 6.44 with one a channel (19.4% to save).
+Whole file with psrpack: 4651402826 to 3737473691 bytes, **19.6% saved** (646 MB/s with 16 threads). Entropy of a byte: 6.50 bits with one table for all, 6.44 with one a channel (19.4% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -163,13 +163,13 @@ Whole file with psrpack: 4651402826 to 3751062075 bytes, **19.4% saved** (589 MB
 | bitshuffle + zstd -5 | -0.0% | 1532 | 19574 | 16 |
 | bitshuffle + zstd -5, by channel | 1.2% | 102 | 12905 | 16 |
 | FLAC (flacarray), by channel * | 16.1% | 52 | 119 | 1 |
-| **psrpack** * | 19.5% | not timed | not timed | 16 |
-| **psrpack** | 19.4% | 113 | 330 | 1 |
-| **psrpack** | 19.4% | 628 | 1460 | 16 |
+| **psrpack** * | 19.6% | 334 | 617 | 16 |
+| **psrpack** | 19.7% | 109 | 311 | 1 |
+| **psrpack** | 19.7% | 604 | 1428 | 16 |
 
 **FAST_FRB20201124_0001.fits** (PSRFITS, 4096 channels, 1 pol, 8 bits; 511 MB)
 
-Whole file with psrpack: 511205760 to 188273437 bytes, **63.2% saved** (296 MB/s with 16 threads). Entropy of a byte: 3.68 bits with one table for all, 2.98 with one a channel (62.7% to save).
+Whole file with psrpack: 511205760 to 188248425 bytes, **63.2% saved** (490 MB/s with 16 threads). Entropy of a byte: 3.68 bits with one table for all, 2.98 with one a channel (62.7% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -190,13 +190,13 @@ Whole file with psrpack: 511205760 to 188273437 bytes, **63.2% saved** (296 MB/s
 | bitshuffle + zstd -5 | 52.1% | 665 | 10277 | 16 |
 | bitshuffle + zstd -5, by channel | 53.6% | 103 | 9092 | 16 |
 | FLAC (flacarray), by channel * | 56.1% | 48 | 117 | 1 |
-| **psrpack** * | 62.2% | not timed | not timed | 16 |
-| **psrpack** | 62.6% | 163 | 283 | 1 |
-| **psrpack** | 62.6% | 529 | 832 | 16 |
+| **psrpack** * | 62.2% | 435 | 757 | 16 |
+| **psrpack** | 62.6% | 163 | 286 | 1 |
+| **psrpack** | 62.6% | 517 | 826 | 16 |
 
 **FAST_FRB20180301_0001.fits** (PSRFITS, 4096 channels, 1 pol, 8 bits; 511 MB)
 
-Whole file with psrpack: 511205760 to 244794832 bytes, **52.1% saved** (273 MB/s with 16 threads). Entropy of a byte: 4.74 bits with one table for all, 3.88 with one a channel (51.5% to save).
+Whole file with psrpack: 511205760 to 244677804 bytes, **52.1% saved** (462 MB/s with 16 threads). Entropy of a byte: 4.74 bits with one table for all, 3.88 with one a channel (51.5% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -217,13 +217,13 @@ Whole file with psrpack: 511205760 to 244794832 bytes, **52.1% saved** (273 MB/s
 | bitshuffle + zstd -5 | 40.5% | 626 | 11348 | 16 |
 | bitshuffle + zstd -5, by channel | 42.9% | 87 | 11024 | 16 |
 | FLAC (flacarray), by channel * | 46.7% | 47 | 117 | 1 |
-| **psrpack** * | 51.3% | not timed | not timed | 16 |
-| **psrpack** | 51.4% | 153 | 282 | 1 |
-| **psrpack** | 51.4% | 485 | 780 | 16 |
+| **psrpack** * | 51.4% | 410 | 718 | 16 |
+| **psrpack** | 51.4% | 149 | 291 | 1 |
+| **psrpack** | 51.4% | 480 | 780 | 16 |
 
 **FAST_FRB20121102_0001.fits** (PSRFITS, 4096 channels, 1 pol, 8 bits; 256 MB)
 
-Whole file with psrpack: 255611520 to 144187857 bytes, **43.6% saved** (155 MB/s with 16 threads). Entropy of a byte: 5.53 bits with one table for all, 4.56 with one a channel (43.0% to save).
+Whole file with psrpack: 255611520 to 144030544 bytes, **43.7% saved** (415 MB/s with 16 threads). Entropy of a byte: 5.53 bits with one table for all, 4.56 with one a channel (43.0% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -244,13 +244,13 @@ Whole file with psrpack: 255611520 to 144187857 bytes, **43.6% saved** (155 MB/s
 | bitshuffle + zstd -5 | 27.6% | 652 | 8332 | 16 |
 | bitshuffle + zstd -5, by channel | 30.3% | 84 | 9386 | 16 |
 | FLAC (flacarray), by channel * | 38.4% | 47 | 115 | 1 |
-| **psrpack** * | 42.4% | not timed | not timed | 16 |
-| **psrpack** | 42.7% | 136 | 275 | 1 |
-| **psrpack** | 42.7% | 455 | 754 | 16 |
+| **psrpack** * | 42.6% | 394 | 709 | 16 |
+| **psrpack** | 42.8% | 138 | 276 | 1 |
+| **psrpack** | 42.8% | 434 | 733 | 16 |
 
 **s110408_165459.sf** (PSRFITS, 512 channels, 4 pol, 8 bits; 252 MB)
 
-Whole file with psrpack: 252308160 to 167596448 bytes, **33.6% saved** (237 MB/s with 16 threads). Entropy of a byte: 5.37 bits with one table for all, 5.31 with one a channel (33.6% to save).
+Whole file with psrpack: 252308160 to 167484899 bytes, **33.6% saved** (402 MB/s with 16 threads). Entropy of a byte: 5.37 bits with one table for all, 5.31 with one a channel (33.6% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -271,13 +271,13 @@ Whole file with psrpack: 252308160 to 167596448 bytes, **33.6% saved** (237 MB/s
 | bitshuffle + zstd -5 | 24.7% | 1067 | 10299 | 16 |
 | bitshuffle + zstd -5, by channel | 24.9% | 110 | 11713 | 16 |
 | FLAC (flacarray), by channel * | 28.5% | 48 | 115 | 1 |
-| **psrpack** * | 33.1% | not timed | not timed | 16 |
-| **psrpack** | 33.5% | 122 | 293 | 1 |
-| **psrpack** | 33.5% | 459 | 782 | 16 |
+| **psrpack** * | 33.2% | 375 | 676 | 16 |
+| **psrpack** | 33.5% | 120 | 278 | 1 |
+| **psrpack** | 33.5% | 416 | 734 | 16 |
 
 **uwl_210104_051145_7.sf** (PSRFITS, 3328 channels, 4 pol, 8 bits; 1757 MB)
 
-Whole file with psrpack: 1756788480 to 1301656960 bytes, **25.9% saved** (415 MB/s with 16 threads). Entropy of a byte: 6.00 bits with one table for all, 5.89 with one a channel (26.4% to save).
+Whole file with psrpack: 1756788480 to 1275466366 bytes, **27.4% saved** (548 MB/s with 16 threads). Entropy of a byte: 6.00 bits with one table for all, 5.89 with one a channel (26.4% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -298,13 +298,13 @@ Whole file with psrpack: 1756788480 to 1301656960 bytes, **25.9% saved** (415 MB
 | bitshuffle + zstd -5 | 7.1% | 632 | 11478 | 16 |
 | bitshuffle + zstd -5, by channel | 5.3% | 111 | 9645 | 16 |
 | FLAC (flacarray), by channel * | 22.1% | 41 | 110 | 1 |
-| **psrpack** * | 23.2% | 365 | 670 | 16 |
-| **psrpack** | 25.7% | 104 | 273 | 1 |
-| **psrpack** | 25.7% | 421 | 763 | 16 |
+| **psrpack** * | 25.5% | 333 | 653 | 16 |
+| **psrpack** | 27.4% | 94 | 263 | 1 |
+| **psrpack** | 27.4% | 401 | 735 | 16 |
 
 **t160425_011009.sf** (PSRFITS, 512 channels, 1 pol, 2 bits; 1224 MB)
 
-Whole file with psrpack: 1223792640 to 1110673333 bytes, **9.2% saved** (343 MB/s with 16 threads). Entropy of a byte: 7.56 bits with one table for all, 7.39 with one a channel (7.6% to save).
+Whole file with psrpack: 1223792640 to 1109288895 bytes, **9.4% saved** (518 MB/s with 16 threads). Entropy of a byte: 7.56 bits with one table for all, 7.39 with one a channel (7.6% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -325,13 +325,13 @@ Whole file with psrpack: 1223792640 to 1110673333 bytes, **9.2% saved** (343 MB/
 | bitshuffle + zstd -5 | -0.0% | 1471 | 20593 | 16 |
 | bitshuffle + zstd -5, by channel | 2.0% | 97 | 10833 | 16 |
 | FLAC (flacarray), by channel * | -3.4% | 52 | 115 | 1 |
-| **psrpack** * | 7.6% | 408 | 885 | 16 |
-| **psrpack** | 7.6% | 141 | 433 | 1 |
-| **psrpack** | 7.6% | 566 | 1279 | 16 |
+| **psrpack** * | 7.8% | 411 | 838 | 16 |
+| **psrpack** | 7.7% | 133 | 402 | 1 |
+| **psrpack** | 7.7% | 557 | 1251 | 16 |
 
 **askap_frb170416.fil** (SIGPROC, 336 channels, 1 pol, 8 bits; 6 MB)
 
-Whole file with psrpack: 5505428 to 4350072 bytes, **21.0% saved** (48 MB/s with 16 threads). Entropy of a byte: 6.23 bits with one table for all, 6.22 with one a channel (22.2% to save).
+Whole file with psrpack: 5505428 to 4323968 bytes, **21.5% saved** (200 MB/s with 16 threads). Entropy of a byte: 6.23 bits with one table for all, 6.22 with one a channel (22.2% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -352,13 +352,13 @@ Whole file with psrpack: 5505428 to 4350072 bytes, **21.0% saved** (48 MB/s with
 | bitshuffle + zstd -5 | -0.0% | 984 | 8667 | 16 |
 | bitshuffle + zstd -5, by channel | -0.0% | 423 | 7630 | 16 |
 | FLAC (flacarray), by channel * | 17.6% | 46 | 115 | 1 |
-| **psrpack** * | 21.0% | 206 | 470 | 16 |
-| **psrpack** | 21.0% | 81 | 240 | 1 |
-| **psrpack** | 21.0% | 218 | 452 | 16 |
+| **psrpack** * | 21.5% | 266 | 464 | 16 |
+| **psrpack** | 21.5% | 60 | 207 | 1 |
+| **psrpack** | 21.5% | 208 | 420 | 16 |
 
 **bpsr_htru_beam01.sf** (PSRFITS, 896 channels, 1 pol, 2 bits; 946 MB)
 
-Whole file with psrpack: 945964800 to 829415428 bytes, **12.3% saved** (389 MB/s with 16 threads). Entropy of a byte: 7.56 bits with one table for all, 7.29 with one a channel (8.9% to save).
+Whole file with psrpack: 945964800 to 828906805 bytes, **12.4% saved** (541 MB/s with 16 threads). Entropy of a byte: 7.56 bits with one table for all, 7.29 with one a channel (8.9% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -379,13 +379,13 @@ Whole file with psrpack: 945964800 to 829415428 bytes, **12.3% saved** (389 MB/s
 | bitshuffle + zstd -5 | -0.0% | 1521 | 24552 | 16 |
 | bitshuffle + zstd -5, by channel | 4.0% | 112 | 10685 | 16 |
 | FLAC (flacarray), by channel * | -1.7% | 53 | 119 | 1 |
-| **psrpack** * | 8.0% | not timed | not timed | 16 |
-| **psrpack** | 9.0% | 131 | 414 | 1 |
-| **psrpack** | 9.0% | 617 | 1749 | 16 |
+| **psrpack** * | 8.1% | 393 | 749 | 16 |
+| **psrpack** | 9.0% | 121 | 399 | 1 |
+| **psrpack** | 9.0% | 563 | 1565 | 16 |
 
 **pks_multibeam_1bit.sf** (PSRFITS, 96 channels, 1 pol, 1 bits; 210 MB)
 
-Whole file with psrpack: 209931840 to 197500087 bytes, **5.9% saved** (268 MB/s with 16 threads). Entropy of a byte: 7.87 bits with one table for all, 7.84 with one a channel (2.1% to save).
+Whole file with psrpack: 209931840 to 197372540 bytes, **6.0% saved** (394 MB/s with 16 threads). Entropy of a byte: 7.87 bits with one table for all, 7.84 with one a channel (2.1% to save).
 
 | Method | Saved | In, MB/s | Out, MB/s | Threads |
 |---|---|---|---|---|
@@ -406,6 +406,6 @@ Whole file with psrpack: 209931840 to 197500087 bytes, **5.9% saved** (268 MB/s 
 | bitshuffle + zstd -5 | -0.0% | 1524 | 18698 | 16 |
 | bitshuffle + zstd -5, by channel | 0.4% | 421 | 8677 | 16 |
 | FLAC (flacarray), by channel * | -9.3% | 52 | 118 | 1 |
-| **psrpack** * | 1.9% | not timed | not timed | 16 |
-| **psrpack** | 2.1% | 122 | 387 | 1 |
-| **psrpack** | 2.1% | 459 | 1066 | 16 |
+| **psrpack** * | 1.9% | 402 | 1004 | 16 |
+| **psrpack** | 2.1% | 115 | 337 | 1 |
+| **psrpack** | 2.1% | 433 | 1137 | 16 |

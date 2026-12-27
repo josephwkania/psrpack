@@ -40,6 +40,9 @@ within a few counts of its level, and that level, the bandpass, differs between 
 psrpack gives each channel its own table of probabilities, renewed every 131,072 samples, and codes its samples with it by
 asymmetric numeral systems (rANS), which spends a fraction of a bit where a fraction is due.
 
+A few channels are not noise: interference or a wandering level ties each sample to the one before. Where it makes them smaller, a channel's samples
+are coded as differences.
+
 A file's other parts (headers, frequencies, scales, weights) are deflated.
 
 ### What else could be coded
@@ -59,9 +62,8 @@ each sample given the one before it, or given its neighbour, would save only abo
 single channels is close to a floor for lossless compression, and psrpack is within 0.3% of the file's size of it. To go
 lower, bits have to be thrown away: each halving of the noise, in counts, saves one more bit a sample.
 
-It is not a floor where interference or the gain changes a channel within a block. In the four Lovell files below, knowing the
-sample before would save 0.05 to 0.17 bits, and tables renewed 16 times as often 0.03 to 0.15 (less what they take up). psrpack does not use that yet; on two of
-those files another compressor finds some of it and does slightly better.
+It is not a floor where interference or the gain changes a channel within a block. That is what the choice of differences, channel by channel, is for: it saves
+0.2-1.6 points on the Lovell and ultra-wideband files below, and nothing on the Green Bank and FAST ones. Tables renewed more often would save another 0.1-0.2 points on some of them; psrpack does not do that.
 
 ## Measured
 
@@ -72,38 +74,34 @@ any compressor.
 <!-- results -->
 | File | Channels, bits | Entropy | **psrpack** | zstd -1, by channel | gzip -9 | Closest or better, against psrpack |
 |---|---|---|---|---|---|---|
-| Green Bank: interference, zero-DM filtered | 4096, 8 | 64.7% | **64.6%** | 62.4% | 43.3% | xz -6, by channel: -2.1 |
+| Green Bank: interference, zero-DM filtered | 4096, 8 | 64.7% | **64.6%** | 62.4% | 43.3% | xz -6, by channel: -2.2 |
 | Green Bank: PSR J1935+1616 | 4096, 8 | 61.7% | **61.6%** | 59.7% | 39.3% | zstd -1, by channel: -1.9 |
-| Lovell: the Crab pulsar | 672, 8 | 32.2% | **32.1%** | 31.9% | 28.8% | zstd -1, by channel: -0.2 |
-| Lovell: PSR B0611+22 | 672, 8 | 19.1% | **19.4%** | 19.3% | 16.9% | zstd -3, by channel: +0.4 |
-| Lovell: PSR B0919+06 | 672, 8 | 19.4% | **19.6%** | 19.4% | 17.7% | xz -6, by channel: +0.5 |
-| Lovell: RRAT J1819-1458 | 672, 8 | 19.4% | **19.4%** | 19.2% | 17.9% | zstd -3, by channel: -0.1 |
+| Lovell: the Crab pulsar | 672, 8 | 32.2% | **32.4%** | 31.9% | 28.8% | zstd -1, by channel: -0.5 |
+| Lovell: PSR B0611+22 | 672, 8 | 19.1% | **20.0%** | 19.3% | 16.9% | xz -6, by channel: -0.1 |
+| Lovell: PSR B0919+06 | 672, 8 | 19.4% | **20.0%** | 19.4% | 17.7% | xz -6, by channel: -0.0 |
+| Lovell: RRAT J1819-1458 | 672, 8 | 19.4% | **19.7%** | 19.2% | 17.9% | zstd -3, by channel: -0.4 |
 | FAST: FRB 20201124A | 4096, 8 | 62.7% | **62.6%** | 60.5% | 52.0% | zstd -1, by channel: -2.1 |
 | FAST: FRB 20180301A | 4096, 8 | 51.5% | **51.4%** | 50.3% | 38.5% | zstd -1, by channel: -1.1 |
-| FAST: FRB 20121102A | 4096, 8 | 43.0% | **42.7%** | 40.9% | 29.2% | xz -6, by channel: -1.1 |
-| Parkes: 4 polarisations | 512 x 4 pol, 8 | 33.6% | **33.5%** | 33.0% | 29.9% | zstd -19, by channel: -0.4 |
-| Parkes: ultra-wideband receiver | 3328 x 4 pol, 8 | 26.4% | **25.7%** | 25.3% | 23.5% | xz -6, by channel: +3.1 |
-| Parkes: project P928 | 512, 2 | 7.6% | **7.6%** | 7.2% | 4.6% | zstd -19, by channel: -0.2 |
-| ASKAP: FRB 170416 | 336, 8 | 22.2% | **21.0%** | 21.3% | 20.9% | zstd -1: +0.3 |
-| Parkes: HTRU survey | 896, 2 | 8.9% | **9.0%** | 8.7% | 5.6% | zstd -19, by channel: -0.3 |
+| FAST: FRB 20121102A | 4096, 8 | 43.0% | **42.8%** | 40.9% | 29.2% | xz -6, by channel: -1.3 |
+| Parkes: 4 polarisations | 512 x 4 pol, 8 | 33.6% | **33.5%** | 33.0% | 29.9% | zstd -1, by channel: -0.5 |
+| Parkes: ultra-wideband receiver | 3328 x 4 pol, 8 | 26.4% | **27.4%** | 25.3% | 23.5% | xz -6, by channel: +0.8 |
+| Parkes: project P928 | 512, 2 | 7.6% | **7.7%** | 7.2% | 4.6% | zstd -19, by channel: -0.4 |
+| ASKAP: FRB 170416 | 336, 8 | 22.2% | **21.5%** | 21.3% | 20.9% | zstd -1: -0.2 |
+| Parkes: HTRU survey | 896, 2 | 8.9% | **9.0%** | 8.7% | 5.6% | zstd -1, by channel: -0.3 |
 | Parkes: multibeam survey | 96, 1 | 2.1% | **2.1%** | 1.2% | 1.0% | zstd -19, by channel: -0.2 |
 <!-- end of results -->
 
 Every method, with speeds, is in [docs/benchmarks.md](docs/benchmarks.md); `bench/bench.py` makes the tables.
 
-psrpack saves most on 11 of the 15, by 0.1 to 2.1 points. It loses:
-
-- on two Lovell files, by 0.4 and 0.5 points, to compressors that follow changes in time (above);
-- on the ultra-wideband file, by 3.1 points, to `xz`: there each of 13,312 columns (channels times polarisations) needs a table for only 5,000 samples in the
-  part compared, and the tables take 3.6 points;
-- on the ASKAP file, by 0.3 points: at 6 MB it is small, and the tables take 1.3.
+psrpack saves most on 13 of the 15, by 0.1 to 2.2 points, and as much as `xz` on one (PSR B0919+06). It loses to `xz` by 0.8 points on the ultra-wideband file: `xz` finds repeats
+in channels full of interference, and in the 64 MB compared each of 13,312 columns (channels times polarisations) needs a table for only 5,000 samples.
 
 **`zstd -1` in channel order comes close to psrpack** nearly everywhere, and it unpacks 8-bit data several times faster (without putting the
 samples back in time order, or writing a file, which psrpack's times include). If that matters more to you than the last point or two, or you want a format that every
 system can read, use it. 1- and 2-bit data are nearly random already, and stay about as they are whatever is done.
 
 **Bitshuffle** needs whole bits that hardly change. With LZ4 it saves 43% of the Green Bank file (psrpack 65%), 25-50% of the FAST files (43-63%), and next to
-nothing of most Lovell files (19%), whose noise fills nearly all eight bits. With zstd, and in channel order, it gains up to 10 points and stays behind. It unpacks at 10 GB/s and more.
+nothing of most Lovell files (20%), whose noise fills nearly all eight bits. With zstd, and in channel order, it gains up to 10 points and stays behind. It unpacks at 10 GB/s and more.
 
 **Times** cost nothing. A filterbank has only its start and the sampling time; the times in PSRFITS rows are packed with everything else that is not samples, which
 shrinks from 0.2-4% of these files to under 0.1%.
@@ -112,7 +110,7 @@ shrinks from 0.2-4% of these files to under 0.1%.
 
 The whole program, on `cut_lots_zerodm.fil` (2.1 GB) in memory, on a node with two 20-core Xeon Gold 6138 (2 GHz), in MB/s of unpacked data:
 
-| Threads | Pack | Unpack | Check |
+| Threads (version 0.2; 0.3 is within a few per cent) | Pack | Unpack | Check |
 |---|---|---|---|
 | 1 | 186 | 388 | 435 |
 | 2 | 339 | 692 | 792 |
@@ -141,6 +139,7 @@ values in registers, which makes it twice as fast as the AVX2 one. All versions 
   changes. The tests flip bits and cut files short; none goes unnoticed.
 - An output file gets its name only when it is complete and on the disk, and nothing is ever overwritten. psrpack never
   deletes the original.
+- psrpack reads the files of its earlier versions. Version 0.2 does not read those of 0.3.
 - The format is described at the top of `src/lib.rs`, in enough detail to write another reader. Keep the source with
   archived data, as with any format of its own.
 
@@ -158,13 +157,14 @@ values in registers, which makes it twice as fast as the AVX2 one. All versions 
 | **psrpack** | yes | SIGPROC, PSRFITS | | channels and times | here |
 | [hrzip](https://msstconference.org/2026/papers/MSST26_paper_29.pdf) | yes | PSRFITS from FAST | probably less (below) | | none found |
 | [CHAMPSS](https://arxiv.org/abs/2504.16293) | **no**: five levels | CHIME's pulsar survey | more, at a cost in signal | | |
-| gzip, bzip2, xz | yes | anything | mostly less (xz more on two files); slower to pack | no | everywhere |
+| gzip, bzip2, xz | yes | anything | less (xz more on one file); slower to pack | no | everywhere |
 | zstd, in channel order | yes | anything | mostly slightly less; unpacks much faster | if you cut it up yourself | everywhere |
+| [OpenZL](https://github.com/facebook/openzl), told of the channels | yes | anything whose layout it is given | the same or less; packs as fast or slower, unpacks slower | if you cut it up yourself | yes |
 | [bitshuffle](https://arxiv.org/abs/1503.00638) + LZ4 | yes | radio data; [blimpy](https://github.com/UCBerkeleySETI/blimpy)'s HDF5 filterbanks | much less; unpacks much faster | through HDF5 | yes |
 | [flacarray](https://github.com/hpc4cmb/flacarray) (FLAC) | yes, for integers | arrays that vary smoothly | less | yes | yes |
 | [fpack](https://arxiv.org/abs/1112.2671) (Rice) | yes, for integers | FITS images | not measured | by tile | yes |
 
-gzip, bzip2, xz, zstd, bitshuffle and flacarray were run here on the same samples; the rest is from their authors' papers.
+gzip, bzip2, xz, zstd, OpenZL, bitshuffle and flacarray were run here on the same samples; the rest is from their authors' papers.
 
 **hrzip** is the closest relative: it also codes along each channel without loss, with adaptive Exp-Golomb-type codes in blocks of
 64 samples. Its authors give a mean ratio of 1.82 for four sets of 8-bit FAST data, 3% less than LZMA, at 109 MB/s on one thread of a
@@ -172,6 +172,38 @@ Xeon Gold 5318Y. We could get neither the program nor those data. On three other
 2.16 (geometric mean, whole files), and on the same samples 8 to 16% more than
 that of LZMA (`xz -6`), or 2 to 7% if LZMA is given them in channel order. Those files had been cut and reduced to one polarisation, and
 LZMA's settings differ, so this is an indication, not a comparison.
+
+**OpenZL** ([Collet et al. 2025](https://arxiv.org/abs/2510.03203)) is a toolkit: described the data, it chains codecs to suit them, and one decoder reads whatever
+comes out. Told to split the samples by channel and to code each with its FSE coder (of the same family as psrpack's), it does as well as psrpack without differences.
+It can also be trained: given examples, it looks for the best chain. Both were given the same pieces, of 64 columns by up to 131,072 samples, eight from across each file; the training had others:
+
+| | psrpack | OpenZL, by channel | OpenZL, trained |
+|---|---|---|---|
+| Green Bank: interference | 67.6% | 67.6% | 67.4% |
+| FAST: FRB 20201124A | 66.6% | 66.5% | 66.5% |
+| Parkes: 4 polarisations | 33.7% | 33.5% | not tried |
+| Lovell: the Crab pulsar | 32.7% | 32.6% | 32.5% |
+| Parkes: ultra-wideband receiver | 29.2% | 25.7% | 28.8% |
+| Lovell: PSR B0919+06 | 20.6% | 20.1% | 20.2% |
+
+Training took 11-21 minutes a file on 40 cores, and what it found packs at 34-85 MB/s. It was training that showed what differences can do for the ultra-wideband file. (OpenZL 0.3.0; by channel:
+`ConvertSerialToStruct`, `TransposeSplit`, `Fse`; trained: an `sddl2` description of 64 `UInt8`s.) Speed on one core of a Xeon Gold 6138, in memory, channel order and back included, in MB/s:
+
+| | psrpack in / out | OpenZL, FSE in / out | OpenZL, Huffman in / out |
+|---|---|---|---|
+| Green Bank: interference | 471 / 559 | 263 / 439 | 367 / 675 |
+| FAST: FRB 20201124A | 588 / 571 | 252 / 411 | 366 / 673 |
+| Parkes: 4 polarisations | 238 / 530 | 250 / 435 | 348 / 626 |
+| Lovell: the Crab pulsar | 232 / 500 | 248 / 422 | 345 / 588 |
+| Parkes: ultra-wideband receiver | 182 / 498 | 245 / 418 | 334 / 518 |
+| Lovell: PSR B0919+06 | 188 / 486 | 238 / 414 | 334 / 456 |
+
+psrpack packs fast where a channel's samples span up to 64 values; beyond that its tables do not fit in registers. Huffman codes, without differences,
+save less than FSE by 0.1-0.4 points where the noise is wide, 1.2-1.9 where it is narrow. These are the coders alone: psrpack's command also unpacks everything again to compare it.
+
+psrpack adds the reading of the telescopes' formats, access to
+single channels and times, and the checks; OpenZL has a large user behind it, and a format that is still changing, though its
+authors intend new releases to read what older ones wrote for several years. For another kind of data, start there.
 
 **Rice codes**, which fpack uses, reach 75-90% of the ideal compression of noisy images ([Pence et al. 2009](https://arxiv.org/abs/0903.2140)).
 

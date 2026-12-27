@@ -8,7 +8,7 @@
 //! its entropy (rans.rs). The rest of the file (headers, scales, weights) is deflated. The file comes back byte for byte.
 //!
 //! The packed file (little-endian):
-//!   "PSRPACK1"; u64: the original's size, where its samples begin, samples a chunk, bytes from chunk to chunk, chunks; u32:
+//!   "PSRPACK2" ("PSRPACK1": version 0.2's, the same but for the codes rans.rs may use); u64: the original's size, where its samples begin, samples a chunk, bytes from chunk to chunk, chunks; u32:
 //!   bytes a sample, samples a block, channels, polarisations, bits, kind (0 SIGPROC, 1 PSRFITS); u64 packed bytes and u32
 //!   CRC-32 of everything that is not samples; those, deflated: what precedes the first chunk, the gaps between the chunks
 //!   (byte 0 of every gap, byte 1, ...), what follows the last
@@ -194,12 +194,12 @@ fn groups(nc: usize) -> impl IndexedParallelIterator<Item = (usize, usize)> { le
 /// The block's columns, coded: (lengths, one buffer a group).
 fn code(raw: &[u8], width: usize) -> (Vec<u32>, Vec<Vec<u8>>) {
     let n = raw.len() / width;
-    let r: Vec<(Vec<u32>, Vec<u8>)> = groups(width).map_init(|| (Vec::new(), Vec::new()), |(cols, words), (a, b)| {
+    let r: Vec<(Vec<u32>, Vec<u8>)> = groups(width).map_init(|| (Vec::new(), rans::Work::default()), |(cols, work), (a, b)| {
         gather(raw, width, a, b, cols);
         let (mut len, mut out) = (Vec::with_capacity(b - a), Vec::with_capacity(cols.len() / 2));
         for c in cols.chunks(n) {
             let was = out.len();
-            rans::encode(c, &mut out, words, Simd::best());
+            rans::encode(c, &mut out, work, Simd::best());
             len.push((out.len() - was) as u32);
         }
         (len, out)
@@ -279,7 +279,7 @@ pub fn pack(inp: &str, out: &str) -> Result<(u64, u64)> {
     let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::new(6));
     e.write_all(&other)?;
     let small = e.finish()?;
-    let mut head = b"PSRPACK1".to_vec();
+    let mut head = b"PSRPACK2".to_vec();
     put_u64(&[l.size, l.off, l.per, l.stride, l.chunks], &mut head);
     put_u32(&[l.width as u32, block as u32, l.nchan as u32, l.npol as u32, l.nbits as u32, l.kind as u32], &mut head);
     put_u64(&[small.len() as u64], &mut head);
@@ -347,7 +347,8 @@ pub fn open(p: &str) -> Result<Packed> {
     let packed = f.metadata()?.len();
     let mut m = [0u8; 8];
     f.read_exact(&mut m).map_err(|_| bad("not a psrpack file"))?;
-    if &m != b"PSRPACK1" { return Err(bad("not a psrpack file")); }
+    if !m.starts_with(b"PSRPACK") || !m[7].is_ascii_digit() { return Err(bad("not a psrpack file")); }
+    if m[7] > b'2' { return Err(bad("made by a newer psrpack")); }
     let mut a = [0; FIXED - 8];
     f.read_exact(&mut a)?;
     let q = |i: usize| u64_at(&a, 8 * i);

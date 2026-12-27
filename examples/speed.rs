@@ -13,7 +13,7 @@ fn main() {
         let mut x = vec![0; n * l.width];
         f.read_exact_at(&mut x, l.off + l.chunks / 2 * l.stride + (l.per - n as u64) / 2 * l.width as u64).unwrap();
         let (mut took, mut size) = ([0.0; 3], 0);
-        let (mut cols, mut packed, mut words, mut y) = (Vec::new(), Vec::new(), Vec::new(), vec![0; n]);
+        let (mut cols, mut packed, mut work, mut y) = (Vec::new(), Vec::new(), rans::Work::default(), vec![0; n]);
         for simd in [Simd::None, Simd::Avx2, Simd::Avx512].into_iter().filter(|&s| s <= Simd::best()) {
         for _ in 0..2 { // the second time counts: the first has the memory to get
             (took, size) = ([0.0; 3], 0);
@@ -24,7 +24,7 @@ fn main() {
                 let t = Instant::now();
                 packed.clear();
                 let mut at = vec![0];
-                for c in cols.chunks(n) { rans::encode(c, &mut packed, &mut words, simd); at.push(packed.len()); }
+                for c in cols.chunks(n) { rans::encode(c, &mut packed, &mut work, simd); at.push(packed.len()); }
                 took[1] += t.elapsed().as_secs_f64();
                 size += packed.len();
                 packed.resize(packed.len() + rans::PAD, 0);

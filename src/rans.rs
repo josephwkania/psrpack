@@ -4,9 +4,14 @@
 //!
 //! A coded channel: mode byte, then
 //!   0 CONST  the value
-//!   1 RANS   lowest value, number of values - 1, each value's share of 4096 (1 byte below 128, else 2), the 16 final
-//!            states (u32), the words (u16), all little-endian
+//!   1 RANS   (read, no longer written) as 3, with each share in 1 byte below 128, else 2
 //!   2 RAW    the samples
+//!   3 RANS   lowest value, number of values - 1, each value's share of 4096 but the last's (Shares), the 16 final states
+//!            (u32), the words (u16), all little-endian
+//!   4 DIFF   the first sample; then, coded as one of the above, each sample less the one before, plus 128 (the first: 128)
+//!
+//! Most channels are noise, whose differences are noisier than itself. Some are not (interference, a wandering level): those
+//! are coded as differences where that is smaller.
 pub const LANES: usize = 16;
 const BITS: u32 = 12;
 const M: u32 = 1 << BITS;
@@ -63,6 +68,73 @@ fn shares(count: &[u32], n: u64) -> Vec<u32> {
     f
 }
 
+/// The shares of 4096 as bits, first bit highest: each is coded by its difference z from the one before (0, -1, 1, -2, ... as
+/// 0, 1, 2, 3, ...), as z >> k ones, a zero and the k low bits of z; from ESCAPE ones on, ESCAPE ones and z in 13 bits. k follows
+/// the mean of the last few z. The first is coded from 0.
+struct Shares { last: u32, mean4: u32, bits: u64, n: u32 }
+
+const ESCAPE: u32 = 12;
+
+impl Shares {
+    fn new() -> Shares { Shares { last: 0, mean4: 8, bits: 0, n: 0 } }
+
+    fn k(&self) -> u32 { (0..11).find(|&k| 4 << k >= self.mean4).unwrap_or(11) }
+
+    fn learn(&mut self, z: u32) { self.mean4 = self.mean4 - self.mean4 / 4 + z; }
+
+    fn put(&mut self, q: u32, out: &mut Vec<u8>) {
+        let r = q as i32 - self.last as i32;
+        let (z, k) = (((r << 1) ^ (r >> 31)) as u32, self.k());
+        let (v, n) = if z >> k < ESCAPE { ((((1u64 << (z >> k)) - 1) << 1) << k | (z & ((1 << k) - 1)) as u64, (z >> k) + 1 + k) }
+            else { (((1u64 << ESCAPE) - 1) << 13 | z as u64, ESCAPE + 13) };
+        self.bits = self.bits << n | v;
+        self.n += n;
+        while self.n >= 8 { self.n -= 8; out.push((self.bits >> self.n) as u8); }
+        self.learn(z);
+        self.last = q;
+    }
+
+    /// Fills the last byte.
+    fn end(&self, out: &mut Vec<u8>) { if self.n > 0 { out.push((self.bits << (8 - self.n)) as u8); } }
+
+    /// The next N bits of C, from byte P on.
+    fn take(&mut self, n: u32, c: &[u8], p: &mut usize) -> Option<u32> {
+        while self.n < n { self.bits = self.bits << 8 | *c.get(*p)? as u64; *p += 1; self.n += 8; }
+        self.n -= n;
+        Some((self.bits >> self.n) as u32 & ((1 << n) - 1))
+    }
+
+    fn get(&mut self, c: &[u8], p: &mut usize) -> Option<u32> {
+        let (k, mut ones) = (self.k(), 0);
+        while ones < ESCAPE && self.take(1, c, p)? == 1 { ones += 1; }
+        let z = if ones < ESCAPE { ones << k | self.take(k, c, p)? } else { self.take(13, c, p)? };
+        let q = self.last as i32 + ((z >> 1) as i32 ^ -((z & 1) as i32));
+        if !(0..M as i32).contains(&q) { return None; }
+        self.learn(z);
+        self.last = q as u32;
+        Some(self.last)
+    }
+}
+
+/// Space to work in.
+#[derive(Default)]
+pub struct Work { words: Vec<u16>, diff: Vec<u8>, other: Vec<u8> }
+
+/// Whether X's differences look easier to code than X, from a few stretches of it.
+fn smooth(x: &[u8]) -> bool {
+    const RUN: usize = 512;
+    let runs = 16.min(x.len() / RUN);
+    if runs == 0 { return false; }
+    let (mut h, mut d) = ([0u32; 256], [0u32; 256]);
+    for i in 0..runs {
+        let s = &x[i * (x.len() / runs)..][..RUN];
+        for &v in s { h[v as usize] += 1; }
+        for w in s.windows(2) { d[w[1].wrapping_sub(w[0]) as usize] += 1; }
+    }
+    let bits = |h: &[u32; 256]| { let n: u32 = h.iter().sum(); h.iter().filter(|&&c| c > 0).map(|&c| c as f64 / n as f64 * (n as f64 / c as f64).log2()).sum::<f64>() };
+    bits(&d) < bits(&h)
+}
+
 /// Codes X, a sample a lane in turn, last to first: words go to WORDS below AT. Returns where the last one is.
 fn put(table: &[Enc; 256], st: &mut [u32; LANES], x: &[u8], words: &mut [u16], mut at: usize) -> usize {
     for g in x.chunks(LANES).rev() {
@@ -76,8 +148,24 @@ fn put(table: &[Enc; 256], st: &mut [u32; LANES], x: &[u8], words: &mut [u16], m
     at
 }
 
-/// Appends X, coded, to OUT. WORDS is space to work in. SIMD: at most what the processor has.
-pub fn encode(x: &[u8], out: &mut Vec<u8>, words: &mut Vec<u16>, simd: Simd) {
+/// Appends X, coded, to OUT. SIMD: at most what the processor has.
+pub fn encode(x: &[u8], out: &mut Vec<u8>, work: &mut Work, simd: Simd) {
+    let begin = out.len();
+    code(x, out, &mut work.words, simd);
+    if !smooth(x) { return; }
+    work.diff.clear();
+    work.diff.push(128);
+    work.diff.extend(x.windows(2).map(|w| w[1].wrapping_sub(w[0]).wrapping_add(128)));
+    work.other.clear();
+    work.other.extend_from_slice(&[4, x[0]]);
+    code(&work.diff, &mut work.other, &mut work.words, simd);
+    if work.other.len() < out.len() - begin {
+        out.truncate(begin);
+        out.extend_from_slice(&work.other);
+    }
+}
+
+fn code(x: &[u8], out: &mut Vec<u8>, words: &mut Vec<u16>, simd: Simd) {
     let mut h = [[0u32; 256]; 4];
     let mut it = x.chunks_exact(4);
     for q in &mut it { h[0][q[0] as usize] += 1; h[1][q[1] as usize] += 1; h[2][q[2] as usize] += 1; h[3][q[3] as usize] += 1; }
@@ -88,14 +176,16 @@ pub fn encode(x: &[u8], out: &mut Vec<u8>, words: &mut Vec<u16>, simd: Simd) {
     if lo == hi { out.extend_from_slice(&[0, lo as u8]); return; }
     let f = shares(&count[lo..=hi], x.len() as u64);
     let begin = out.len();
-    out.extend_from_slice(&[1, lo as u8, (hi - lo) as u8]);
+    out.extend_from_slice(&[3, lo as u8, (hi - lo) as u8]);
+    let mut s = Shares::new();
     let mut table = [Enc::default(); 256];
     let mut start = 0;
     for (i, &q) in f.iter().enumerate() {
-        if q < 128 { out.push(q as u8) } else { out.push(128 | (q >> 8) as u8); out.push(q as u8) }
+        if i + 1 < f.len() { s.put(q, out); }
         if q > 0 { table[lo + i] = enc_symbol(start, q); }
         start += q;
     }
+    s.end(out);
     // backwards, so that the decoder runs forwards; one word a sample at most
     if words.len() < x.len() + LANES { words.resize(x.len() + LANES, 0); }
     let mut st = [LOW; LANES];
@@ -130,17 +220,29 @@ pub fn decode(buf: &[u8], from: usize, to: usize, x: &mut [u8], simd: Simd) -> O
     match *c.first()? {
         0 => { x.fill(*c.get(1)?); (c.len() == 2).then_some(()) }
         2 => { if c.len() != x.len() + 1 { return None; } x.copy_from_slice(&c[1..]); Some(()) }
-        1 => {
+        4 => {
+            if *c.get(2)? == 4 { return None; }
+            let mut last = *c.get(1)?;
+            decode(buf, from + 2, to, x, simd)?;
+            if x.first().is_some_and(|&d| d != 128) { return None; }
+            for v in x.iter_mut() { last = last.wrapping_add(*v).wrapping_sub(128); *v = last; }
+            Some(())
+        }
+        mode @ (1 | 3) => {
             let lo = *c.get(1)? as u32;
             let n = *c.get(2)? as usize + 1;
             if lo as usize + n > 256 { return None; }
             let mut p = 3;
             let mut table = [0u32; M as usize]; // value << 24 | share << 12 | slot - start
-            let mut start = 0u32;
+            let (mut start, mut s) = (0u32, Shares::new());
             for i in 0..n as u32 {
-                let mut q = *c.get(p)? as u32;
-                p += 1;
-                if q >= 128 { q = (q & 127) << 8 | *c.get(p)? as u32; p += 1; }
+                let q = if mode == 3 {
+                    if i + 1 < n as u32 { s.get(c, &mut p)? } else { M.checked_sub(start)? }
+                } else {
+                    let q = *c.get(p)? as u32;
+                    p += 1;
+                    if q < 128 { q } else { p += 1; (q & 127) << 8 | *c.get(p - 1)? as u32 }
+                };
                 if start + q > M || q >= M { return None; }
                 for k in 0..q { table[(start + k) as usize] = (lo + i) << 24 | q << 12 | k; }
                 start += q;
@@ -362,11 +464,11 @@ mod tests {
     }
 
     fn there_and_back(x: &[u8]) -> usize {
-        let (mut out, mut words) = (vec![7u8; 5], vec![]);
-        encode(x, &mut out, &mut words, Simd::None);
+        let (mut out, mut work) = (vec![7u8; 5], Work::default());
+        encode(x, &mut out, &mut work, Simd::None);
         for simd in all() {
             let mut same = vec![7u8; 5];
-            encode(x, &mut same, &mut words, simd);
+            encode(x, &mut same, &mut work, simd);
             assert!(out == same, "{:?} codes differently, len {}", simd, x.len());
         }
         let end = out.len();
@@ -400,6 +502,36 @@ mod tests {
     }
 
     #[test]
+    fn a_wandering_level_is_coded_as_differences() {
+        let mut r = rng(6);
+        let mut level = 100i32;
+        let x: Vec<u8> = (0..65536).map(|_| { level = (level + r() as i32 % 3).clamp(3, 250); level as u8 }).collect();
+        let size = there_and_back(&x);
+        assert!(size < 18_800, "{}", size);                        // steps of -2 .. 2: 2.25 bits, 18432 bytes
+        let mut out = vec![];
+        encode(&x, &mut out, &mut Work::default(), Simd::best());
+        assert_eq!(out[0], 4);
+        let ramp: Vec<u8> = (0..9000).map(|i| i as u8).collect();   // wraps; its differences are constant but for the first
+        assert!(there_and_back(&ramp) < 100);
+        let step: Vec<u8> = (0..9000).map(|i| (i / 4500) as u8 * 200).collect();
+        assert!(there_and_back(&step) < 1300);
+    }
+
+    #[test]
+    fn shares_come_back() {
+        let mut r = rng(8);
+        for spread in [1u32, 5, 60, 4095] {
+            let f: Vec<u32> = (0..256).map(|_| r() % (spread + 1)).chain([4095, 0, 4095, 1, 0]).collect();
+            let (mut s, mut out) = (Shares::new(), vec![]);
+            for &q in &f { s.put(q, &mut out); }
+            s.end(&mut out);
+            let (mut s, mut p) = (Shares::new(), 0);
+            for &q in &f { assert_eq!(s.get(&out, &mut p), Some(q)); }
+            assert_eq!(p, out.len());
+        }
+    }
+
+    #[test]
     fn close_to_the_entropy() {
         let mut r = rng(4);
         let x: Vec<u8> = (0..131072).map(|_| { let s: u32 = (0..12).map(|_| r() % 1000).sum(); (17.0 + (s as f64 - 5994.0) / 1000.0 * 2.1).round() as u8 }).collect();
@@ -425,9 +557,11 @@ mod tests {
     #[test]
     fn damage_never_reads_outside() {
         let mut r = rng(11);
-        let x: Vec<u8> = (0..4096).map(|_| (r() % 9 + r() % 9) as u8).collect();
-        let (mut out, mut words) = (vec![], vec![]);
-        encode(&x, &mut out, &mut words, Simd::best());
+        let noise: Vec<u8> = (0..4096).map(|_| (r() % 9 + r() % 9) as u8).collect();
+        let walk: Vec<u8> = noise.iter().scan(0u8, |s, &v| { *s = s.wrapping_add(v); Some(*s) }).collect();
+        for x in [noise, walk] {
+        let mut out = vec![];
+        encode(&x, &mut out, &mut Work::default(), Simd::best());
         let end = out.len();
         out.resize(end + PAD, 0);
         for k in 0..3000 {
@@ -437,6 +571,7 @@ mod tests {
             bad.truncate(to + PAD);
             let mut y = vec![0u8; x.len()];
             for simd in all() { let _ = decode(&bad, 0, to, &mut y, simd); }
+        }
         }
     }
 }

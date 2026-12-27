@@ -250,6 +250,35 @@ def test_damaged_and_foreign_originals(tmp_path):
         assert not (tmp_path / "n.psrz").exists() and not leftovers(tmp_path)
 
 
+def test_files_of_version_0_2(tmp_path):
+    z = os.path.join(TOP, "tests", "data", "v0.2.psrz")
+    x = (np.random.RandomState(2).randint(0, 12, (3000, 16, 4)).sum(2) + 12 * np.arange(16)).astype(np.uint8)
+    fil(tmp_path / "a.fil", x)
+    run("check", z, tmp_path / "a.fil")
+    run("unpack", z, tmp_path / "b.fil")
+    assert (tmp_path / "a.fil").read_bytes() == (tmp_path / "b.fil").read_bytes()
+    assert np.array_equal(PsrPack(z)[100:200, 3:9], x[100:200, 3:9])
+    b = bytearray(open(z, "rb").read())
+    b[7:8] = b"3"
+    (tmp_path / "new.psrz").write_bytes(bytes(b))
+    assert "newer psrpack" in run("check", tmp_path / "new.psrz", ok=False)
+
+
+def test_channels_that_wander(tmp_path):
+    r = np.random.RandomState(5)
+    x = samples(70000, 24)
+    y = x.copy()
+    y[:, ::4] = np.clip(120 + np.cumsum(r.randint(-1, 2, (len(x), 6)), 0) // 4, 0, 255)
+    fil(tmp_path / "a.fil", y)
+    z = there_and_back(tmp_path, tmp_path / "a.fil")
+    assert np.array_equal(PsrPack(str(z))[69000:, 3:9], y[69000:, 3:9])
+    size = os.path.getsize(str(z))
+    for c in range(0, 24, 4):                                      # their part of the file: under 1.5 bits a sample
+        y[:, c] = 7
+    fil(tmp_path / "b.fil", y)
+    assert size - os.path.getsize(str(there_and_back(tmp_path, tmp_path / "b.fil"))) < 6 * 70000 * 1.5 / 8
+
+
 def test_it_refuses(tmp_path):
     fil(tmp_path / "a.fil", samples(100, 40))
     z = there_and_back(tmp_path, tmp_path / "a.fil")
